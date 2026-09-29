@@ -1,5 +1,11 @@
 # ⚡ LLM Cost Router
 
+<!-- TODO (verify before publishing): Groq shut down llama-3.1-8b-instant and llama-3.3-70b-versatile
+on 2026-08-16 for free/developer tiers. If app.py still calls those model IDs, the live demo returns
+model_not_found errors. Migrate the two tiers (Groq's named replacements: openai/gpt-oss-20b cheap,
+openai/gpt-oss-120b expensive), update the pricing constants from groq.com/pricing, then update the
+model names, prices and the "~11x" claim in "Why this exists" and "Live Demo" below. -->
+
 <p align="left">
   <a href="https://github.com/ayush-s-tomar/llm-cost-router/actions/workflows/ci.yml"><img src="https://github.com/ayush-s-tomar/llm-cost-router/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/ayush-s-tomar/llm-cost-router" alt="License"></a>
@@ -26,7 +32,7 @@
 - [Tech Stack](#tech-stack)
 - [Notes](#notes)
 - [Known Limitations](#known-limitations)
-- [What I'd Improve With More Time](#what-id-improve-with-more-time)
+- [Roadmap](#roadmap)
 - [Contributing](#contributing)
 - [License](#license)
 - [Author](#author)
@@ -145,15 +151,17 @@ llm-cost-router/
 
 - **Keyword-based routing has edge cases.** A query like "list the trade-offs between X and Y" contains both a simple-pattern trigger (`"list"`) and a complexity keyword (`"trade-off"`) — the classifier resolves these deterministically, but it isn't perfect, and some queries will route to the "wrong" tier relative to their actual complexity.
 - **No semantic understanding.** The classifier is pattern-matching on keywords and length, not meaning — a short but genuinely hard query (e.g. a dense one-liner about a niche technical trade-off) can still get routed to the cheap model.
+- **Routing accuracy hasn't been measured.** The demo shows two hand-picked queries routing correctly; there's no labeled query set yet quantifying how often the classifier picks the right tier, or whether cheap-tier answers lose quality on queries that should have gone to the big model.
 - **Savings dashboard resets per session.** Cost tracking isn't persisted across sessions or users — it's a live, in-memory tally for the current browser session only.
 
 ---
 
-## What I'd Improve With More Time
+## Roadmap
 
-- **Semantic routing instead of keyword matching** — swap the heuristic classifier for a tiny, cheap embedding-similarity check against a few reference queries per tier, to handle cases the current keyword list misses.
-- **Persist savings across sessions** — store cumulative savings in a lightweight local DB (SQLite) instead of resetting per browser session, so the dashboard reflects real cumulative usage over time.
-- **Configurable model tiers** — let a user swap in their own "cheap" and "expensive" model IDs from a dropdown instead of hardcoding two specific models, so the tool stays useful regardless of which models are currently live on Groq.
+- [ ] **Configurable model tiers** — let a user swap in their own "cheap" and "expensive" model IDs (or read them from config) instead of hardcoding two specific models, so the tool survives the next Groq model retirement without a code change
+- [ ] **Measure routing accuracy** — build a small labeled query set (simple vs. complex) and report how often the classifier picks the right tier, the way [ResumeIQ](https://github.com/ayush-s-tomar/ResumeIQ) evaluates its ATS scorer
+- [ ] **Semantic routing instead of keyword matching** — swap the heuristic classifier for a tiny, cheap embedding-similarity check against a few reference queries per tier, to handle cases the current keyword list misses
+- [ ] **Persist savings across sessions** — store cumulative savings in a lightweight local DB (SQLite) instead of resetting per browser session, so the dashboard reflects real cumulative usage over time
 
 ---
 
@@ -174,4 +182,4 @@ Released under the [MIT License](LICENSE).
 
 ## Author
 
-**Ayush Singh Tomar** — [GitHub](https://github.com/ayush-s-tomar) · [LinkedIn](https://www.linkedin.com/in/ayushsinghtomar)
+**Ayush Singh Tomar** — [GitHub](https://github.com/ayush-s-tomar) · [LinkedIn](https://www.linkedin.com/in/ayushsinghtomar) · [Portfolio](https://ayush-s-tomar.vercel.app)
