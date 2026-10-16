@@ -8,110 +8,134 @@ model names, prices and the "~11x" claim in "Why this exists" and "Live Demo" be
 
 <p align="left">
   <a href="https://github.com/ayush-s-tomar/llm-cost-router/actions/workflows/ci.yml"><img src="https://github.com/ayush-s-tomar/llm-cost-router/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/ayush-s-tomar/llm-cost-router" alt="License"></a>
+  <a href="https://llm-cost-router.streamlit.app/"><img src="https://img.shields.io/badge/Live%20Demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white" alt="Live Demo"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.10%2B-blue" alt="Python 3.10+"></a>
-  <a href="https://streamlit.io/"><img src="https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white" alt="Streamlit"></a>
   <a href="https://groq.com/"><img src="https://img.shields.io/badge/Powered%20by-Groq-orange" alt="Groq"></a>
-  <a href="https://llm-cost-router.streamlit.app/"><img src="https://static.streamlit.io/badges/streamlit_badge_black_white.svg" alt="Streamlit App"></a>
-  <a href="https://github.com/ayush-s-tomar/llm-cost-router/stargazers"><img src="https://img.shields.io/github/stars/ayush-s-tomar/llm-cost-router?style=social" alt="Stars"></a>
-  <a href="https://github.com/ayush-s-tomar/llm-cost-router/commits/main"><img src="https://img.shields.io/github/last-commit/ayush-s-tomar/llm-cost-router" alt="Last commit"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/ayush-s-tomar/llm-cost-router" alt="License"></a>
 </p>
 
-> **TL;DR:** A Streamlit app that routes each query to a cheap or expensive Groq model based on complexity — using a free heuristic, not another LLM call to decide — then shows a live dashboard of what you actually spent vs. what you'd have spent if every request went to the big model.
+**Route each query to a cheap or expensive model, and see exactly what you saved.** A Streamlit app that picks a Groq model by query complexity using a free heuristic (no extra LLM call to decide), then shows a live dashboard of actual spend vs. what you'd have paid sending everything to the big model.
 
-**🔗 Live demo:** [llm-cost-router.streamlit.app](https://llm-cost-router.streamlit.app/)
+### 🔗 [Try the live demo → llm-cost-router.streamlit.app](https://llm-cost-router.streamlit.app/)
 
-## Contents
-
-- [Live Demo](#live-demo)
-- [Why this exists](#why-this-exists)
-- [How routing works](#how-routing-works)
-- [Quickstart](#quickstart-terminal)
-- [Deploying to Streamlit Community Cloud](#deploying-to-streamlit-community-cloud)
-- [Architecture](#architecture)
-- [Tech Stack](#tech-stack)
-- [Notes](#notes)
-- [Known Limitations](#known-limitations)
-- [Roadmap](#roadmap)
-- [Contributing](#contributing)
-- [License](#license)
-- [Author](#author)
+```mermaid
+flowchart LR
+    Q[Your query] --> H{Heuristic<br/>classifier<br/>free, no LLM}
+    H -->|simple| C[Cheap model]
+    H -->|complex| E[Expensive model]
+    C --> D[Live savings<br/>dashboard]
+    E --> D
+```
 
 ---
 
-## Live Demo
+## Contents
+
+[Demo](#demo) · [Why this exists](#why-this-exists) · [How routing works](#how-routing-works) · [Quickstart](#quickstart) · [Deploy](#deploying-to-streamlit-community-cloud) · [Architecture](#architecture) · [Tech Stack](#tech-stack) · [Notes](#notes) · [Limitations](#known-limitations) · [Roadmap](#roadmap) · [Contributing](#contributing)
+
+---
+
+## Demo
 
 ![LLM Cost Router demo](assets/demo.gif)
 
-### Screenshots
+A simple query (`"What is FastAPI?"`) routes to **Llama 3.1 8B Instant** and costs `$0.000047`. A complex one (`"Compare LangGraph and CrewAI in depth..."`) routes to **Llama 3.3 70B Versatile** instead. The router isn't just defaulting to the cheap model; it makes a real complexity-based call.
+
+<details>
+<summary><b>📷 Dashboard screenshot and 🎥 video walkthrough</b></summary>
+<br/>
 
 ![LLM Cost Router dashboard showing live savings](assets/demo.png)
 
-### Video Walkthrough
+<br/>
 
 https://github.com/user-attachments/assets/ed43ddfa-fc49-4b12-b89d-9452307dddb0
 
-A simple query (`"What is FastAPI?"`) routes to **Llama 3.1 8B Instant** and costs `$0.000047`. A complex query (`"Compare LangGraph and CrewAI in depth..."`) correctly routes to **Llama 3.3 70B Versatile** instead — the router isn't just always picking the cheap model, it's making a real complexity-based call.
+</details>
 
 ---
 
 ## Why this exists
 
-Most agent projects call one model for everything, regardless of whether the query is "what is X" or "design a distributed system architecture." That's money left on the table.
+Most agent projects call one model for everything, whether the query is "what is X" or "design a distributed system architecture." That leaves money on the table.
 
-This router classifies each query with a near-free heuristic (no LLM call needed just to decide which LLM to call), sends simple queries to **Llama 3.1 8B Instant** (`$0.05` / `$0.08` per 1M input/output tokens) and complex ones to **Llama 3.3 70B Versatile** (`$0.59` / `$0.79` per 1M tokens) — an **~11x price gap** — and tracks the savings.
+This router classifies each query with a near-free heuristic and sends it to one of two tiers:
 
-## How routing works
+| Tier | Model | Input / Output per 1M tokens |
+|---|---|---|
+| Simple | Llama 3.1 8B Instant | `$0.05` / `$0.08` |
+| Complex | Llama 3.3 70B Versatile | `$0.59` / `$0.79` |
 
-The classifier in `app.py` checks for:
-
-- Query length (very long queries default to the big model)
-- Complexity keywords (`"compare"`, `"analyze"`, `"design"`, `"trade-off"`, `"step by step"`, etc.)
-- Simple-query patterns (`"what is"`, `"who is"`, `"define"`, `"list"`)
-
-No ML model, no extra API call — routing decisions have to be free or they defeat the purpose.
+That's roughly an **11x price gap**, and the dashboard tracks the savings from using it.
 
 ---
 
-## Quickstart (terminal)
+## How routing works
 
-```powershell
-# 1. Clone the repo
+The classifier in `app.py` checks three signals:
+
+- **Length:** very long queries default to the big model
+- **Complexity keywords:** `"compare"`, `"analyze"`, `"design"`, `"trade-off"`, `"step by step"`, and similar
+- **Simple patterns:** `"what is"`, `"who is"`, `"define"`, `"list"`
+
+No ML model and no extra API call. Routing decisions have to be free, or they defeat the purpose.
+
+---
+
+## Quickstart
+
+**1. Clone and install**
+
+```bash
 git clone https://github.com/ayush-s-tomar/llm-cost-router.git
 cd llm-cost-router
 
-# 2. Create and activate a virtual environment
 python -m venv venv
-venv\Scripts\activate
-
-# 3. Install dependencies
+source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
+```
 
-# 4. Set up your Groq API key (Streamlit secrets, not .env)
+**2. Add your Groq key** (free at [console.groq.com](https://console.groq.com)). The app reads Streamlit secrets, not `.env`.
+
+*macOS / Linux*
+```bash
+mkdir -p .streamlit
+echo 'GROQ_API_KEY = "your-key-here"' > .streamlit/secrets.toml
+```
+
+*Windows (PowerShell)*
+```powershell
 New-Item -ItemType Directory -Force -Path .streamlit | Out-Null
 [System.IO.File]::WriteAllText(
     "$PWD\.streamlit\secrets.toml",
     'GROQ_API_KEY = "your-key-here"' + "`n",
     (New-Object System.Text.UTF8Encoding $false)
 )
-# Get a free key at https://console.groq.com
+```
 
-# 5. Run the app
+**3. Run**
+
+```bash
 python -m streamlit run app.py
 ```
 
-Open **http://localhost:8501** — type a query in the box:
+Open **http://localhost:8501** and try:
 
-- Try `What is FastAPI?` → routes to the cheap model
-- Try `Compare LangGraph and CrewAI in depth, covering architecture trade-offs` → routes to the expensive model
+| Query | Expected route |
+|---|---|
+| `What is FastAPI?` | Cheap model |
+| `Compare LangGraph and CrewAI in depth, covering architecture trade-offs` | Expensive model |
 
-Watch the **"Saved"** and **"% Saved"** numbers update as you send more queries.
+Watch the **Saved** and **% Saved** numbers update as you send more queries.
 
 ---
 
 ## Deploying to Streamlit Community Cloud
 
-Push to GitHub, connect the repo at [share.streamlit.io](https://share.streamlit.io), and add `GROQ_API_KEY` under **Settings → Secrets** in the same TOML format as `.streamlit/secrets.toml`. Never commit that file — it's already in `.gitignore`.
+1. Push to GitHub and connect the repo at [share.streamlit.io](https://share.streamlit.io).
+2. Add `GROQ_API_KEY` under **Settings → Secrets**, in the same TOML format as `.streamlit/secrets.toml`.
+
+Never commit `secrets.toml`; it's already in `.gitignore`.
 
 ---
 
@@ -119,10 +143,10 @@ Push to GitHub, connect the repo at [share.streamlit.io](https://share.streamlit
 
 ```
 llm-cost-router/
-├── app.py                       Streamlit app: UI, routing logic, Groq calls, live dashboard
-├── requirements.txt             dependencies
-├── .streamlit/secrets.toml      local-only Groq key (gitignored)
-└── assets/                      screenshots, GIF, and video used in this README
+├── app.py                    # Streamlit UI, routing logic, Groq calls, live dashboard
+├── requirements.txt          # Dependencies
+├── .streamlit/secrets.toml   # Local-only Groq key (gitignored)
+└── assets/                   # Screenshots, GIF, and video used in this README
 ```
 
 ---
@@ -141,40 +165,40 @@ llm-cost-router/
 
 ## Notes
 
-- Pricing constants are from groq.com/pricing as of July 2026 — update them if Groq changes rates.
-- `httpx` is pinned below 0.28 — newer versions break the Groq SDK's client init (`unexpected keyword argument 'proxies'`).
-- Token counts use the real `usage` field from Groq's API response when available, falling back to a rough character-count estimate.
+- **Pricing** constants come from groq.com/pricing as of July 2026. Update them if Groq changes rates.
+- **`httpx` is pinned below 0.28.** Newer versions break the Groq SDK's client init (`unexpected keyword argument 'proxies'`).
+- **Token counts** use the real `usage` field from Groq's response when available, falling back to a rough character-count estimate.
 
 ---
 
 ## Known Limitations
 
-- **Keyword-based routing has edge cases.** A query like "list the trade-offs between X and Y" contains both a simple-pattern trigger (`"list"`) and a complexity keyword (`"trade-off"`) — the classifier resolves these deterministically, but it isn't perfect, and some queries will route to the "wrong" tier relative to their actual complexity.
-- **No semantic understanding.** The classifier is pattern-matching on keywords and length, not meaning — a short but genuinely hard query (e.g. a dense one-liner about a niche technical trade-off) can still get routed to the cheap model.
-- **Routing accuracy hasn't been measured.** The demo shows two hand-picked queries routing correctly; there's no labeled query set yet quantifying how often the classifier picks the right tier, or whether cheap-tier answers lose quality on queries that should have gone to the big model.
-- **Savings dashboard resets per session.** Cost tracking isn't persisted across sessions or users — it's a live, in-memory tally for the current browser session only.
+- **Keyword routing has edge cases.** "List the trade-offs between X and Y" contains both a simple trigger (`"list"`) and a complexity keyword (`"trade-off"`). The classifier resolves these deterministically, but some queries will land in the wrong tier.
+- **No semantic understanding.** It matches keywords and length, not meaning, so a short but genuinely hard query can still go to the cheap model.
+- **Routing accuracy is unmeasured.** The demo shows two hand-picked queries. There's no labeled query set yet quantifying how often the classifier picks the right tier, or whether cheap-tier answers lose quality on queries that should have gone to the big model.
+- **Savings reset per session.** Cost tracking is an in-memory tally for the current browser session, not persisted across sessions or users.
 
 ---
 
 ## Roadmap
 
-- [ ] **Configurable model tiers** — let a user swap in their own "cheap" and "expensive" model IDs (or read them from config) instead of hardcoding two specific models, so the tool survives the next Groq model retirement without a code change
-- [ ] **Measure routing accuracy** — build a small labeled query set (simple vs. complex) and report how often the classifier picks the right tier, the way [ResumeIQ](https://github.com/ayush-s-tomar/ResumeIQ) evaluates its ATS scorer
-- [ ] **Semantic routing instead of keyword matching** — swap the heuristic classifier for a tiny, cheap embedding-similarity check against a few reference queries per tier, to handle cases the current keyword list misses
-- [ ] **Persist savings across sessions** — store cumulative savings in a lightweight local DB (SQLite) instead of resetting per browser session, so the dashboard reflects real cumulative usage over time
+- [ ] **Configurable model tiers:** let users supply their own "cheap" and "expensive" model IDs (or read them from config), so the tool survives the next Groq model retirement without a code change
+- [ ] **Measure routing accuracy:** build a small labeled query set (simple vs. complex) and report how often the classifier picks the right tier, the way [ResumeIQ](https://github.com/ayush-s-tomar/ResumeIQ) evaluates its ATS scorer
+- [ ] **Semantic routing:** replace the keyword heuristic with a tiny embedding-similarity check against a few reference queries per tier
+- [ ] **Persist savings:** store cumulative savings in SQLite so the dashboard reflects real usage over time
 
 ---
 
 ## Contributing
 
-Issues and PRs are welcome. Before opening a PR, please run:
+Issues and PRs are welcome. Before opening a PR, run:
 
-```powershell
+```bash
 pip install -r requirements.txt
 ruff check .
 ```
 
-CI runs the same checks automatically on every push and PR — see [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+CI runs the same checks on every push and PR (see [`ci.yml`](.github/workflows/ci.yml)).
 
 ## License
 
@@ -182,4 +206,4 @@ Released under the [MIT License](LICENSE).
 
 ## Author
 
-**Ayush Singh Tomar** — [GitHub](https://github.com/ayush-s-tomar) · [LinkedIn](https://www.linkedin.com/in/ayushsinghtomar) · [Portfolio](https://ayush-s-tomar.vercel.app)
+**Ayush Singh Tomar**: [GitHub](https://github.com/ayush-s-tomar) · [LinkedIn](https://www.linkedin.com/in/ayushsinghtomar) · [Portfolio](https://ayush-s-tomar.vercel.app)
