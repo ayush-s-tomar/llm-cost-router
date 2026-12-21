@@ -33,6 +33,7 @@ flowchart LR
 
 ![LLM Cost Router demo](assets/demo.gif)
 
+_The demo media was recorded with the earlier Llama models. The app now uses GPT-OSS._
 
 A simple query (`"What is FastAPI?"`) routes to **GPT-OSS 20B**. A complex one (`"Compare LangGraph and CrewAI in depth..."`) routes to **GPT-OSS 120B** instead. The router isn't just defaulting to the cheap model; it makes a real complexity-based call.
 
