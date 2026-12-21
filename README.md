@@ -1,11 +1,5 @@
 # ⚡ LLM Cost Router
 
-<!-- TODO (verify before publishing): Groq shut down llama-3.1-8b-instant and llama-3.3-70b-versatile
-on 2026-08-16 for free/developer tiers. If app.py still calls those model IDs, the live demo returns
-model_not_found errors. Migrate the two tiers (Groq's named replacements: openai/gpt-oss-20b cheap,
-openai/gpt-oss-120b expensive), update the pricing constants from groq.com/pricing, then update the
-model names, prices and the "~11x" claim in "Why this exists" and "Live Demo" below. -->
-
 <p align="left">
   <a href="https://github.com/ayush-s-tomar/llm-cost-router/actions/workflows/ci.yml"><img src="https://github.com/ayush-s-tomar/llm-cost-router/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://llm-cost-router.streamlit.app/"><img src="https://img.shields.io/badge/Live%20Demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white" alt="Live Demo"></a>
@@ -39,7 +33,9 @@ flowchart LR
 
 ![LLM Cost Router demo](assets/demo.gif)
 
-A simple query (`"What is FastAPI?"`) routes to **Llama 3.1 8B Instant** and costs `$0.000047`. A complex one (`"Compare LangGraph and CrewAI in depth..."`) routes to **Llama 3.3 70B Versatile** instead. The router isn't just defaulting to the cheap model; it makes a real complexity-based call.
+_The demo media was recorded with the earlier Llama models. The app now uses GPT-OSS._
+
+A simple query (`"What is FastAPI?"`) routes to **GPT-OSS 20B**. A complex one (`"Compare LangGraph and CrewAI in depth..."`) routes to **GPT-OSS 120B** instead. The router isn't just defaulting to the cheap model; it makes a real complexity-based call.
 
 <details>
 <summary><b>📷 Dashboard screenshot and 🎥 video walkthrough</b></summary>
@@ -63,10 +59,10 @@ This router classifies each query with a near-free heuristic and sends it to one
 
 | Tier | Model | Input / Output per 1M tokens |
 |---|---|---|
-| Simple | Llama 3.1 8B Instant | `$0.05` / `$0.08` |
-| Complex | Llama 3.3 70B Versatile | `$0.59` / `$0.79` |
+| Simple | GPT-OSS 20B | `$0.075` / `$0.30` |
+| Complex | GPT-OSS 120B | `$0.15` / `$0.60` |
 
-That's roughly an **11x price gap**, and the dashboard tracks the savings from using it.
+That's a **2x price gap**, and the dashboard tracks the savings from using it.
 
 ---
 
@@ -165,7 +161,7 @@ llm-cost-router/
 
 ## Notes
 
-- **Pricing** constants come from groq.com/pricing as of July 2026. Update them if Groq changes rates.
+- **Pricing** constants come from groq.com/pricing as of December 2026. Update them if Groq changes rates.
 - **`httpx` is pinned below 0.28.** Newer versions break the Groq SDK's client init (`unexpected keyword argument 'proxies'`).
 - **Token counts** use the real `usage` field from Groq's response when available, falling back to a rough character-count estimate.
 

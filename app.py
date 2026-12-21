@@ -9,6 +9,7 @@ Run with:
     streamlit run app.py
 """
 
+import html
 import os
 import time
 
@@ -22,12 +23,12 @@ st.set_page_config(page_title="LLM Cost Router", page_icon="💸", layout="wide"
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY") or st.secrets.get("GROQ_API_KEY", None)
 
-SIMPLE_MODEL = "llama-3.1-8b-instant"
-COMPLEX_MODEL = "llama-3.3-70b-versatile"
+SIMPLE_MODEL = "openai/gpt-oss-20b"
+COMPLEX_MODEL = "openai/gpt-oss-120b"
 
 PRICING = {
-    SIMPLE_MODEL: {"input": 0.05, "output": 0.08},
-    COMPLEX_MODEL: {"input": 0.59, "output": 0.79},
+    SIMPLE_MODEL: {"input": 0.075, "output": 0.30},
+    COMPLEX_MODEL: {"input": 0.15, "output": 0.60},
 }
 
 COMPLEXITY_KEYWORDS = [
@@ -172,7 +173,7 @@ st.markdown(
     f"""
     <div class="hero-stat">
         <div class="hero-number">{stats['percent_saved']}% CHEAPER</div>
-        <div class="hero-label">SAME ANSWER · SMARTER MODEL ROUTING</div>
+        <div class="hero-label">ESTIMATED SAVINGS · SMARTER MODEL ROUTING</div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -180,7 +181,7 @@ st.markdown(
 
 st.title("LLM Cost Router")
 st.caption(
-    "Routes each query to Llama 3.1 8B Instant or Llama 3.3 70B Versatile based on "
+    "Routes each query to GPT-OSS 20B or GPT-OSS 120B based on "
     "complexity, and tracks what you would have paid if every request went to the big model."
 )
 
@@ -247,7 +248,7 @@ else:
         badge_class = "badge-simple" if e["complexity"] == "simple" else "badge-complex"
         rows_html += f"""
         <tr>
-            <td style="padding:8px 10px; border-bottom:1px solid rgba(255,255,255,0.08);">{short_query}</td>
+            <td style="padding:8px 10px; border-bottom:1px solid rgba(255,255,255,0.08);">{html.escape(short_query)}</td>
             <td style="padding:8px 10px; border-bottom:1px solid rgba(255,255,255,0.08);">
                 <span class="{badge_class}">{e['model']}</span>
             </td>
