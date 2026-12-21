@@ -9,7 +9,6 @@ Run with:
     streamlit run app.py
 """
 
-import html
 import os
 import time
 
@@ -167,17 +166,17 @@ st.markdown(
 # ---------------------------------------------------------------------------
 # Hero stat — above the fold
 # ---------------------------------------------------------------------------
-stats = get_stats()
+def render_hero(slot, data):
+    slot.markdown(
+        f'<div class="hero-stat"><div class="hero-number">{data["percent_saved"]}% CHEAPER</div>'
+        '<div class="hero-label">ESTIMATED SAVINGS &middot; SMARTER MODEL ROUTING</div></div>',
+        unsafe_allow_html=True,
+    )
 
-st.markdown(
-    f"""
-    <div class="hero-stat">
-        <div class="hero-number">{stats['percent_saved']}% CHEAPER</div>
-        <div class="hero-label">ESTIMATED SAVINGS · SMARTER MODEL ROUTING</div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+
+stats = get_stats()
+hero = st.empty()
+render_hero(hero, stats)
 
 st.title("LLM Cost Router")
 st.caption(
@@ -220,6 +219,7 @@ if submitted and query.strip():
     st.write("")
     st.write(answer)
     stats = get_stats()  # refresh after new entry
+    render_hero(hero, stats)
 
 # ---------------------------------------------------------------------------
 # Headline stats — 3 columns
@@ -242,39 +242,18 @@ st.subheader("Recent Requests")
 if not stats["recent_requests"]:
     st.caption("No requests yet — try the box above.")
 else:
-    rows_html = ""
-    for e in stats["recent_requests"]:
-        short_query = (e["query"][:60] + "...") if len(e["query"]) > 60 else e["query"]
-        badge_class = "badge-simple" if e["complexity"] == "simple" else "badge-complex"
-        rows_html += f"""
-        <tr>
-            <td style="padding:8px 10px; border-bottom:1px solid rgba(255,255,255,0.08);">{html.escape(short_query)}</td>
-            <td style="padding:8px 10px; border-bottom:1px solid rgba(255,255,255,0.08);">
-                <span class="{badge_class}">{e['model']}</span>
-            </td>
-            <td style="padding:8px 10px; border-bottom:1px solid rgba(255,255,255,0.08);">${e['actual_cost']:.6f}</td>
-            <td style="padding:8px 10px; border-bottom:1px solid rgba(255,255,255,0.08);">${e['saved']:.6f}</td>
-        </tr>
-        """
-
-    table_html = f"""
-    <div class="table-scroll">
-        <table style="width:100%; border-collapse:collapse; font-size:13px;">
-            <thead>
-                <tr style="text-align:left; color:#9a9aa2;">
-                    <th style="padding:8px 10px;">Query</th>
-                    <th style="padding:8px 10px;">Routed To</th>
-                    <th style="padding:8px 10px;">Cost</th>
-                    <th style="padding:8px 10px;">Saved</th>
-                </tr>
-            </thead>
-            <tbody>
-                {rows_html}
-            </tbody>
-        </table>
-    </div>
-    """
-    st.markdown(table_html, unsafe_allow_html=True)
+    st.dataframe(
+        [
+            {
+                "Query": e["query"],
+                "Routed To": e["model"],
+                "Cost": f"${e['actual_cost']:.6f}",
+                "Saved": f"${e['saved']:.6f}",
+            }
+            for e in stats["recent_requests"]
+        ],
+        hide_index=True,
+    )
 
 if st.button("Reset stats"):
     st.session_state.log = []
