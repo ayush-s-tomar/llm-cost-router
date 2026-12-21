@@ -156,6 +156,7 @@ Never commit `secrets.toml`; it's already in `.gitignore`.
 
 ```
 llm-cost-router/
+├── eval_routing.py   # routing accuracy check
 ├── app.py                    # Streamlit UI, routing logic, Groq calls, live dashboard
 ├── requirements.txt          # Dependencies
 ├── .streamlit/secrets.toml   # Local-only Groq key (gitignored)
