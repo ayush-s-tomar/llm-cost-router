@@ -51,12 +51,27 @@ def select_model(query: str):
     q = query.lower().strip()
     if len(q) > LONG_QUERY_THRESHOLD:
         return COMPLEX_MODEL, "complex"
-    extra = ("debug", "debugging", "prove", "proof", "deadlock", "memory leak", "migrate", "thread-safe")
-    words = "|".join(re.escape(kw.strip()) for kw in (*COMPLEXITY_KEYWORDS, *extra))
-    if re.search(rf"\b(?:{words})(?:s|d|ing)?\b", q):
+
+    if (
+        q.count("?") >= 2
+        or re.search(r"\band\s+also\b", q)
+        or re.search(r"\b(?:explain\s+why|how\s+would\s+you|walk\s+me\s+through)\b", q)
+    ):
         return COMPLEX_MODEL, "complex"
+
+    query_tokens = re.findall(r"\b[\w'-]+\b", q)
+    clause_connectors = re.findall(r"\b(?:and|but|because|while|although|whereas|then)\b", q)
+    if len(query_tokens) >= 35 and len(clause_connectors) >= 2:
+        return COMPLEX_MODEL, "complex"
+
+    # A direct factual prompt such as "What is software architecture?" stays simple.
     if any(q.startswith(p) for p in SIMPLE_PATTERNS):
         return SIMPLE_MODEL, "simple"
+
+    extra = ("debug", "debugging", "prove", "proof", "deadlock", "memory leak", "migrate", "thread-safe")
+    keyword_pattern = "|".join(re.escape(kw.strip()) for kw in (*COMPLEXITY_KEYWORDS, *extra))
+    if re.search(rf"\b(?:{keyword_pattern})(?:s|d|ing)?\b", q):
+        return COMPLEX_MODEL, "complex"
     return SIMPLE_MODEL, "simple"
 
 

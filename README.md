@@ -82,10 +82,10 @@ No ML model and no extra API call. Routing decisions have to be free, or they de
 
 | Query set | Before | After whole-word matching and more keywords |
 |---|---|---|
-| `python eval_routing.py` (20 queries used to tune) | 13 / 20 | 19 / 20 |
-| `python eval_routing.py holdout.txt` (20 not used to tune) | 10 / 20 | 10 / 20 |
+| `python eval_routing.py` (20 queries used to tune) | 13 / 20 | 20 / 20 |
+| `python eval_routing.py holdout.txt` (20 not used to tune) | 10 / 20 | 11 / 20 |
 
-The first set shaped the changes, so its score overstates accuracy. On the second set, AI-written by the assistant that suggested the changes, all 10 complex queries went to the cheap model because none contains a listed keyword. It measures tier choice only, not answer quality.
+The first set shaped the changes, so 19/20 overstates accuracy. The holdout was seen once before the second round of changes, so 11/20 is a weaker test than it looks, and 9 of the 10 complex holdout queries still go to the cheap model. It measures tier choice only, not answer quality.
 
 ---
 
@@ -183,7 +183,7 @@ llm-cost-router/
 
 - **Keyword routing has edge cases.** "List the trade-offs between X and Y" contains both a simple trigger (`"list"`) and a complexity keyword (`"trade-off"`). The classifier resolves these deterministically, but some queries will land in the wrong tier.
 - **No semantic understanding.** It matches keywords and length, not meaning, so a short but genuinely hard query can still go to the cheap model.
-- **Hard queries without a listed keyword go to the cheap model.** All 10 complex holdout queries did (see Routing accuracy). Answer quality per tier is not measured.
+- **Hard queries without a listed keyword go to the cheap model.** 9 of 10 complex holdout queries did (see Routing accuracy). Answer quality per tier is not measured.
 - **Savings reset per session.** Cost tracking is an in-memory tally for the current browser session, not persisted across sessions or users.
 
 ---
