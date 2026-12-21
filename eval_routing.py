@@ -1,6 +1,8 @@
 """Measure how often select_model picks the labeled tier."""
 
 import ast
+import re
+import sys
 from pathlib import Path
 
 CASES = [
@@ -38,7 +40,7 @@ def load_router():
         if (isinstance(n, ast.FunctionDef) and n.name in WANTED)
         or (isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) in WANTED)
     ]
-    namespace = {}
+    namespace = {"re": re}
     exec(compile(ast.Module(body=nodes, type_ignores=[]), "app.py", "exec"), namespace)  # noqa: S102 - runs our own app.py
     return namespace["select_model"]
 
@@ -46,12 +48,17 @@ def load_router():
 def main():
     select_model = load_router()
     correct = 0
-    for query, expected in CASES:
+    cases = CASES
+    if len(sys.argv) > 1:
+        lines = Path(sys.argv[1]).read_text(encoding="utf-8-sig").splitlines()
+        pairs = (line.split("|", 1) for line in lines if "|" in line)
+        cases = [(query.strip(), label.strip()) for label, query in pairs]
+    for query, expected in cases:
         got = select_model(query)[1]
         correct += got == expected
         if got != expected:
             print(f"MISS expected={expected} got={got}: {query}")
-    print(f"Accuracy: {correct}/{len(CASES)} ({correct / len(CASES):.0%})")
+    print(f"Accuracy: {correct}/{len(cases)} ({correct / len(cases):.0%})")
 
 
 if __name__ == "__main__":

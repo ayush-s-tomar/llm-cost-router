@@ -80,18 +80,12 @@ No ML model and no extra API call. Routing decisions have to be free, or they de
 
 ## Routing accuracy
 
-`python eval_routing.py` runs the router on 20 hand-labeled queries (10 simple, 10 complex).
+| Query set | Before | After whole-word matching and more keywords |
+|---|---|---|
+| `python eval_routing.py` (20 queries used to tune) | 13 / 20 | 19 / 20 |
+| `python eval_routing.py holdout.txt` (20 not used to tune) | 10 / 20 | 10 / 20 |
 
-| Expected tier | Routed correctly |
-|---|---|
-| Simple | 8 / 10 |
-| Complex | 5 / 10 |
-| **Total** | **13 / 20 (65%)** |
-
-- Half of the complex queries went to the cheap model because they contain no listed keyword (debugging, proofs, concurrency).
-- Two simple queries went to the expensive model because keywords match inside other text ("design" in "designer") or ignore intent ("What is software architecture?").
-
-The set is small, was written for this project and includes deliberately hard cases. It measures tier choice only, not answer quality.
+The first set shaped the changes, so its score overstates accuracy. On the second set, AI-written by the assistant that suggested the changes, all 10 complex queries went to the cheap model because none contains a listed keyword. It measures tier choice only, not answer quality.
 
 ---
 
@@ -189,7 +183,7 @@ llm-cost-router/
 
 - **Keyword routing has edge cases.** "List the trade-offs between X and Y" contains both a simple trigger (`"list"`) and a complexity keyword (`"trade-off"`). The classifier resolves these deterministically, but some queries will land in the wrong tier.
 - **No semantic understanding.** It matches keywords and length, not meaning, so a short but genuinely hard query can still go to the cheap model.
-- **Routing accuracy is low on hard queries.** It scores 65% on a small labeled set (see Routing accuracy), and answer quality per tier is not measured.
+- **Hard queries without a listed keyword go to the cheap model.** All 10 complex holdout queries did (see Routing accuracy). Answer quality per tier is not measured.
 - **Savings reset per session.** Cost tracking is an in-memory tally for the current browser session, not persisted across sessions or users.
 
 ---

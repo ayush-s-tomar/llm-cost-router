@@ -1,0 +1,20 @@
+simple|What does HTTP status 404 mean?
+simple|How do I create a virtual environment in Python?
+simple|What is the default port for PostgreSQL?
+simple|Name two JavaScript package managers.
+simple|Convert 5 kilometres to miles.
+simple|Which command lists files in Linux?
+simple|What does JSON stand for?
+simple|Give an example of a Python dictionary.
+simple|Who maintains the React library?
+simple|How do I rename a Git branch?
+complex|My Docker container exits right after starting; how do I find the cause?
+complex|How should I structure retries so a payment is never charged twice?
+complex|Why would adding an index make my database writes slower?
+complex|Plan a caching strategy for a news site with sudden traffic spikes.
+complex|Find the bug: my recursive function returns None for large inputs.
+complex|How can two services stay consistent without a distributed transaction?
+complex|Refactor a 500-line function into testable pieces.
+complex|Explain why quicksort degrades to quadratic time and how to prevent it.
+complex|What could cause latency to rise only after several hours of uptime?
+complex|Build a schema for a multi-tenant booking system.

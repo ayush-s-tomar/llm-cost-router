@@ -10,6 +10,7 @@ Run with:
 """
 
 import os
+import re
 import time
 
 import streamlit as st
@@ -50,7 +51,9 @@ def select_model(query: str):
     q = query.lower().strip()
     if len(q) > LONG_QUERY_THRESHOLD:
         return COMPLEX_MODEL, "complex"
-    if any(kw in q for kw in COMPLEXITY_KEYWORDS):
+    extra = ("debug", "debugging", "prove", "proof", "deadlock", "memory leak", "migrate", "thread-safe")
+    words = "|".join(re.escape(kw.strip()) for kw in (*COMPLEXITY_KEYWORDS, *extra))
+    if re.search(rf"\b(?:{words})(?:s|d|ing)?\b", q):
         return COMPLEX_MODEL, "complex"
     if any(q.startswith(p) for p in SIMPLE_PATTERNS):
         return SIMPLE_MODEL, "simple"
