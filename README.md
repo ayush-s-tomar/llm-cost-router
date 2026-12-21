@@ -78,6 +78,23 @@ No ML model and no extra API call. Routing decisions have to be free, or they de
 
 ---
 
+## Routing accuracy
+
+`python eval_routing.py` runs the router on 20 hand-labeled queries (10 simple, 10 complex).
+
+| Expected tier | Routed correctly |
+|---|---|
+| Simple | 8 / 10 |
+| Complex | 5 / 10 |
+| **Total** | **13 / 20 (65%)** |
+
+- Half of the complex queries went to the cheap model because they contain no listed keyword (debugging, proofs, concurrency).
+- Two simple queries went to the expensive model because keywords match inside other text ("design" in "designer") or ignore intent ("What is software architecture?").
+
+The set is small, was written for this project and includes deliberately hard cases. It measures tier choice only, not answer quality.
+
+---
+
 ## Quickstart
 
 **1. Clone and install**
@@ -171,7 +188,7 @@ llm-cost-router/
 
 - **Keyword routing has edge cases.** "List the trade-offs between X and Y" contains both a simple trigger (`"list"`) and a complexity keyword (`"trade-off"`). The classifier resolves these deterministically, but some queries will land in the wrong tier.
 - **No semantic understanding.** It matches keywords and length, not meaning, so a short but genuinely hard query can still go to the cheap model.
-- **Routing accuracy is unmeasured.** The demo shows two hand-picked queries. There's no labeled query set yet quantifying how often the classifier picks the right tier, or whether cheap-tier answers lose quality on queries that should have gone to the big model.
+- **Routing accuracy is low on hard queries.** It scores 65% on a small labeled set (see Routing accuracy), and answer quality per tier is not measured.
 - **Savings reset per session.** Cost tracking is an in-memory tally for the current browser session, not persisted across sessions or users.
 
 ---
@@ -179,7 +196,7 @@ llm-cost-router/
 ## Roadmap
 
 - [ ] **Configurable model tiers:** let users supply their own "cheap" and "expensive" model IDs (or read them from config), so the tool survives the next Groq model retirement without a code change
-- [ ] **Measure routing accuracy:** build a small labeled query set (simple vs. complex) and report how often the classifier picks the right tier, the way [ResumeIQ](https://github.com/ayush-s-tomar/ResumeIQ) evaluates its ATS scorer
+- [x] **Measure routing accuracy** on a small labeled set (`eval_routing.py`)
 - [ ] **Semantic routing:** replace the keyword heuristic with a tiny embedding-similarity check against a few reference queries per tier
 - [ ] **Persist savings:** store cumulative savings in SQLite so the dashboard reflects real usage over time
 
